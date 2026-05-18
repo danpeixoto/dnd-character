@@ -147,7 +147,7 @@
                 <div class="col-6">
                   <label class="form-label" for="combat-inspiration">Inspiração</label>
                   <input type="checkbox" class="form-check-input inspiration-check" id="combat-inspiration" data-field="combat.inspiration">
-                </div>
+                </div>image.png
                 <div class="col-6">
                   <label class="form-label" for="prof-bonus">Bônus de proficiência</label>
                   <input type="number" class="form-control form-control-sm text-center" id="prof-bonus" data-field="profBonus.value" value="2">
@@ -156,16 +156,38 @@
             </section>
 
             <section class="sheet-block mt-3">
-              <h2 class="block-title">Salvaguardas</h2>
-              <div id="savingThrowsList"></div>
-            </section>
-
-            <section class="sheet-block mt-3">
-              <h2 class="block-title">Perícias</h2>
-              <div id="skillsList"></div>
-              <div class="passive-perception mt-2">
-                <label class="form-label mb-0">Percepção passiva</label>
-                <span class="passive-value" id="passivePerception">10</span>
+              <h2 class="block-title">Traços</h2>
+              <div class="mb-2">
+                <label class="form-label" for="traits-personality">Traços de personalidade</label>
+                <textarea class="form-control form-control-sm" id="traits-personality" rows="3" data-field="traits.personality"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-ideals">Ideais</label>
+                <textarea class="form-control form-control-sm" id="traits-ideals" rows="2" data-field="traits.ideals"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-bonds">Vínculos</label>
+                <textarea class="form-control form-control-sm" id="traits-bonds" rows="2" data-field="traits.bonds"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-flaws">Defeitos</label>
+                <textarea class="form-control form-control-sm" id="traits-flaws" rows="2" data-field="traits.flaws"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-raceFeatures">Características de raça</label>
+                <textarea class="form-control form-control-sm" id="traits-raceFeatures" rows="2" data-field="traits.raceFeatures"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-classFeatures">Características de classe</label>
+                <textarea class="form-control form-control-sm" id="traits-classFeatures" rows="2" data-field="traits.classFeatures"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-proficiencies">Proficiências e idiomas</label>
+                <textarea class="form-control form-control-sm" id="traits-proficiencies" rows="2" data-field="traits.proficiencies"></textarea>
+              </div>
+              <div class="mb-0">
+                <label class="form-label" for="traits-notes">Anotações</label>
+                <textarea class="form-control form-control-sm" id="traits-notes" rows="3" data-field="traits.notes"></textarea>
               </div>
             </section>
           </div>
@@ -278,39 +300,17 @@
           <!-- Coluna direita -->
           <div class="col-lg-4">
             <section class="sheet-block">
-              <h2 class="block-title">Traços</h2>
-              <div class="mb-2">
-                <label class="form-label" for="traits-personality">Traços de personalidade</label>
-                <textarea class="form-control form-control-sm" id="traits-personality" rows="3" data-field="traits.personality"></textarea>
+              <h2 class="block-title">Perícias</h2>
+              <div id="skillsList"></div>
+              <div class="passive-perception mt-2">
+                <label class="form-label mb-0">Percepção passiva</label>
+                <span class="passive-value" id="passivePerception">10</span>
               </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-ideals">Ideais</label>
-                <textarea class="form-control form-control-sm" id="traits-ideals" rows="2" data-field="traits.ideals"></textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-bonds">Vínculos</label>
-                <textarea class="form-control form-control-sm" id="traits-bonds" rows="2" data-field="traits.bonds"></textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-flaws">Defeitos</label>
-                <textarea class="form-control form-control-sm" id="traits-flaws" rows="2" data-field="traits.flaws"></textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-raceFeatures">Características de raça</label>
-                <textarea class="form-control form-control-sm" id="traits-raceFeatures" rows="2" data-field="traits.raceFeatures"></textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-classFeatures">Características de classe</label>
-                <textarea class="form-control form-control-sm" id="traits-classFeatures" rows="2" data-field="traits.classFeatures"></textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label" for="traits-proficiencies">Proficiências e idiomas</label>
-                <textarea class="form-control form-control-sm" id="traits-proficiencies" rows="2" data-field="traits.proficiencies"></textarea>
-              </div>
-              <div class="mb-0">
-                <label class="form-label" for="traits-notes">Anotações</label>
-                <textarea class="form-control form-control-sm" id="traits-notes" rows="3" data-field="traits.notes"></textarea>
-              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <h2 class="block-title">Testes de Resistência</h2>
+              <div id="savingThrowsList"></div>
             </section>
           </div>
         </div>

@@ -149,6 +149,8 @@ body {
 .abilities-grid .ability-box {
   padding: 0 calc(var(--ability-gap) / 2);
   margin-bottom: var(--ability-gap);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .ability-card {
@@ -158,22 +160,33 @@ body {
   background: var(--bg-input);
   border: 2px solid var(--border);
   border-radius: 10px 10px 4px 4px;
-  padding: 0.35rem 0.5rem 0;
-  min-height: 5.25rem;
+  padding: 0.35rem 0.35rem 0;
+  min-height: 5.5rem;
   text-align: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .ability-label {
   font-family: Cinzel, serif;
-  font-size: 0.6rem;
+  font-size: 0.55rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
   display: block;
-  line-height: 1.2;
+  line-height: 1.15;
   margin-bottom: 0.15rem;
   width: 100%;
+  max-width: 100%;
+  padding: 0 0.1rem;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+  min-height: 2.3em;
 }
 
 .ability-score-wrap {
@@ -223,29 +236,57 @@ body {
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
-  margin: 0.2rem -0.5rem -0.35rem;
+  margin: 0.2rem 0 0;
+  box-sizing: border-box;
 }
 
 /* === Saves & Skills === */
+.col-lg-3,
+.col-lg-4,
+.col-lg-5 {
+  min-width: 0;
+}
+
+#savingThrowsList,
+#skillsList {
+  max-width: 100%;
+  overflow: hidden;
+}
+
 .save-row,
 .skill-row {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0;
-  font-size: 0.85rem;
+  gap: 0.25rem;
+  padding: 0.12rem 0;
+  font-size: 0.8rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.save-row label,
+.skill-row label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+  font-size: 0.72rem;
 }
 
 .save-row .bonus,
 .skill-row .bonus {
+  flex: 0 0 auto;
   margin-left: auto;
-  min-width: 2rem;
+  min-width: 1.75rem;
   text-align: center;
   font-weight: 600;
   background: var(--bonus-bg);
   border-radius: 4px;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.8rem;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.75rem;
 }
 
 .prof-check {

@@ -253,7 +253,13 @@ function renderSavingThrows() {
   if (!list) return;
   list.innerHTML = ABILITIES.map((ability) => {
     const checked = characterState.savingThrows[ability] ? ' checked' : '';
-    return '<motion class="save-row"><input type="checkbox" class="prof-check" data-field="savingThrows.' + ability + '" id="save-' + ability + '"' + checked + '><label for="save-' + ability + '">' + ABILITY_LABELS[ability] + '</label><span class="bonus" data-save-bonus="' + ability + '">+0</span></motion>'.replace(/motion/g, 'div');
+    return (
+      '<div class="save-row">' +
+      '<input type="checkbox" class="prof-check" data-field="savingThrows.' + ability + '" id="save-' + ability + '"' + checked + '>' +
+      '<label for="save-' + ability + '">' + ABILITY_LABELS[ability] + '</label>' +
+      '<span class="bonus" data-save-bonus="' + ability + '">+0</span>' +
+      '</div>'
+    );
   }).join('');
 }
 
@@ -262,7 +268,13 @@ function renderSkills() {
   if (!list) return;
   list.innerHTML = SKILLS.map((skill) => {
     const checked = characterState.skills[skill.id] ? ' checked' : '';
-    return '<motion class="skill-row"><input type="checkbox" class="prof-check" data-field="skills.' + skill.id + '" id="skill-' + skill.id + '"' + checked + '><label for="skill-' + skill.id + '">' + skill.name + '</label><span class="bonus" data-skill-bonus="' + skill.id + '">+0</span></motion>'.replace(/motion/g, 'div');
+    return (
+      '<div class="skill-row">' +
+      '<input type="checkbox" class="prof-check" data-field="skills.' + skill.id + '" id="skill-' + skill.id + '"' + checked + '>' +
+      '<label for="skill-' + skill.id + '">' + skill.name + '</label>' +
+      '<span class="bonus" data-skill-bonus="' + skill.id + '">+0</span>' +
+      '</div>'
+    );
   }).join('');
 }
 
