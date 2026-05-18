@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha D&D 5e</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header sticky-top">
+    <div class="container-fluid sheet-container py-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h1 class="app-title mb-0">Ficha D&D 5e</h1>
+        <div class="toolbar d-flex flex-wrap gap-1">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSave">Salvar ficha</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" id="btnClear">Limpar ficha</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnExport">Exportar JSON</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnImport">Importar JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="d-none">
+          <button type="button" class="btn btn-sm btn-outline-info" id="btnExample">Carregar exemplo</button>
+          <button type="button" class="btn btn-sm btn-outline-dark" id="btnTheme" title="Alternar tema">Modo escuro</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid sheet-container py-3">
+    <ul class="nav nav-tabs sheet-tabs" id="sheetTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-main-btn" data-bs-toggle="tab" data-bs-target="#tab-main" type="button" role="tab">Ficha Principal</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-details-btn" data-bs-toggle="tab" data-bs-target="#tab-details" type="button" role="tab">Detalhes</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-spells-btn" data-bs-toggle="tab" data-bs-target="#tab-spells" type="button" role="tab">Magias</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="sheetTabContent">
+      <!-- FICHA PRINCIPAL -->
+      <div class="tab-pane fade show active" id="tab-main" role="tabpanel">
+        <div class="row g-3">
+          <!-- Coluna esquerda -->
+          <div class="col-lg-3">
+            <section class="sheet-block">
+              <h2 class="block-title">Informações Básicas</h2>
+              <div class="mb-2">
+                <label class="form-label" for="basics-name">Nome do personagem</label>
+                <input type="text" class="form-control form-control-sm" id="basics-name" data-field="basics.name">
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="basics-player">Nome do jogador</label>
+                <input type="text" class="form-control form-control-sm" id="basics-player" data-field="basics.player">
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="basics-race">Raça</label>
+                <select class="form-select form-select-sm" id="basics-race" data-field="basics.race">
+                  <option value="">—</option>
+                  <option>Anão</option>
+                  <option>Elfo</option>
+                  <option>Halfling</option>
+                  <option>Humano</option>
+                  <option>Draconato</option>
+                  <option>Gnomo</option>
+                  <option>Meio-Elfo</option>
+                  <option>Meio-Orc</option>
+                  <option>Tiefling</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="basics-class">Classe</label>
+                <select class="form-select form-select-sm" id="basics-class" data-field="basics.class">
+                  <option value="">—</option>
+                  <option>Bárbaro</option>
+                  <option>Bardo</option>
+                  <option>Bruxo</option>
+                  <option>Clérigo</option>
+                  <option>Druida</option>
+                  <option>Feiticeiro</option>
+                  <option>Guerreiro</option>
+                  <option>Ladino</option>
+                  <option>Mago</option>
+                  <option>Monge</option>
+                  <option>Paladino</option>
+                  <option>Patrulheiro</option>
+                </select>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label" for="basics-level">Nível</label>
+                  <input type="number" class="form-control form-control-sm" id="basics-level" data-field="basics.level" min="1" max="20" value="1">
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="basics-xp">XP</label>
+                  <input type="number" class="form-control form-control-sm" id="basics-xp" data-field="basics.xp" min="0">
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="basics-background">Antecedente</label>
+                <select class="form-select form-select-sm" id="basics-background" data-field="basics.background">
+                  <option value="">—</option>
+                  <option>Acólito</option>
+                  <option>Artesão de Guilda</option>
+                  <option>Artista</option>
+                  <option>Charlatão</option>
+                  <option>Criminoso</option>
+                  <option>Eremita</option>
+                  <option>Forasteiro</option>
+                  <option>Herói do Povo</option>
+                  <option>Marinheiro</option>
+                  <option>Nobre</option>
+                  <option>Órfão</option>
+                  <option>Sábio</option>
+                  <option>Soldado</option>
+                </select>
+              </div>
+              <div class="mb-0">
+                <label class="form-label" for="basics-alignment">Tendência</label>
+                <select class="form-select form-select-sm" id="basics-alignment" data-field="basics.alignment">
+                  <option value="">—</option>
+                  <option>Leal e Bom</option>
+                  <option>Neutro e Bom</option>
+                  <option>Caótico e Bom</option>
+                  <option>Leal e Neutro</option>
+                  <option>Neutro</option>
+                  <option>Caótico Neutro</option>
+                  <option>Caótico e Neutro</option>
+                  <option>Leal e Mau</option>
+                  <option>Neutro e Mau</option>
+                  <option>Caótico e Mau</option>
+                </select>
+              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <h2 class="block-title">Atributos</h2>
+              <div class="row g-2 abilities-grid" id="abilitiesGrid">
+                <!-- Preenchido por JS -->
+              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-6">
+                  <label class="form-label" for="combat-inspiration">Inspiração</label>
+                  <input type="checkbox" class="form-check-input inspiration-check" id="combat-inspiration" data-field="combat.inspiration">
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="prof-bonus">Bônus de proficiência</label>
+                  <input type="number" class="form-control form-control-sm text-center" id="prof-bonus" data-field="profBonus.value" value="2">
+                </div>
+              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <h2 class="block-title">Salvaguardas</h2>
+              <div id="savingThrowsList"></div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <h2 class="block-title">Perícias</h2>
+              <div id="skillsList"></div>
+              <div class="passive-perception mt-2">
+                <label class="form-label mb-0">Percepção passiva</label>
+                <span class="passive-value" id="passivePerception">10</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Coluna central -->
+          <div class="col-lg-5">
+            <section class="sheet-block">
+              <h2 class="block-title">Combate</h2>
+              <div class="row g-2">
+                <div class="col-4">
+                  <label class="form-label" for="combat-ac">CA</label>
+                  <input type="number" class="form-control form-control-sm" id="combat-ac" data-field="combat.ac" min="0">
+                </div>
+                <div class="col-4">
+                  <label class="form-label" for="combat-initiative">Iniciativa</label>
+                  <input type="text" class="form-control form-control-sm" id="combat-initiative" data-field="combat.initiative">
+                </div>
+                <div class="col-4">
+                  <label class="form-label" for="combat-speed">Deslocamento</label>
+                  <input type="text" class="form-control form-control-sm" id="combat-speed" data-field="combat.speed">
+                </div>
+              </div>
+              <div class="row g-2 mt-2">
+                <div class="col-4">
+                  <label class="form-label" for="combat-hpMax">Vida máx.</label>
+                  <input type="number" class="form-control form-control-sm" id="combat-hpMax" data-field="combat.hpMax" min="0">
+                </div>
+                <div class="col-4">
+                  <label class="form-label" for="combat-hpCurrent">Vida atual</label>
+                  <input type="number" class="form-control form-control-sm" id="combat-hpCurrent" data-field="combat.hpCurrent" min="0">
+                </div>
+                <div class="col-4">
+                  <label class="form-label" for="combat-hpTemp">Vida temp.</label>
+                  <input type="number" class="form-control form-control-sm" id="combat-hpTemp" data-field="combat.hpTemp" min="0">
+                </div>
+              </div>
+              <div class="mt-2">
+                <label class="form-label" for="combat-hitDice">Dados de vida</label>
+                <input type="text" class="form-control form-control-sm" id="combat-hitDice" data-field="combat.hitDice">
+              </div>
+              <div class="death-saves mt-3">
+                <p class="small mb-1 fw-semibold">Testes contra morte</p>
+                <div class="d-flex gap-4">
+                  <div>
+                    <span class="small">Sucessos</span>
+                    <div class="death-circles" id="deathSuccesses"></div>
+                  </div>
+                  <div>
+                    <span class="small">Falhas</span>
+                    <div class="death-circles" id="deathFailures"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="block-title mb-0">Ataques</h2>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddAttack">+ Ataque</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered attacks-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Bônus</th>
+                      <th>Dano</th>
+                      <th>Tipo</th>
+                      <th>Obs.</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="attacksTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="sheet-block mt-3">
+              <h2 class="block-title">Moedas</h2>
+              <div class="row g-2 currency-row">
+                <div class="col">
+                  <label class="form-label" for="currency-cp">PC</label>
+                  <input type="number" class="form-control form-control-sm" id="currency-cp" data-field="currency.cp" min="0" value="0">
+                </div>
+                <div class="col">
+                  <label class="form-label" for="currency-sp">PP</label>
+                  <input type="number" class="form-control form-control-sm" id="currency-sp" data-field="currency.sp" min="0" value="0">
+                </div>
+                <div class="col">
+                  <label class="form-label" for="currency-ep">PE</label>
+                  <input type="number" class="form-control form-control-sm" id="currency-ep" data-field="currency.ep" min="0" value="0">
+                </div>
+                <div class="col">
+                  <label class="form-label" for="currency-gp">PO</label>
+                  <input type="number" class="form-control form-control-sm" id="currency-gp" data-field="currency.gp" min="0" value="0">
+                </div>
+                <div class="col">
+                  <label class="form-label" for="currency-pp">PL</label>
+                  <input type="number" class="form-control form-control-sm" id="currency-pp" data-field="currency.pp" min="0" value="0">
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                <h3 class="block-subtitle mb-0">Itens</h3>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddItem">+ Item</button>
+              </div>
+              <div id="equipmentList"></div>
+            </section>
+          </div>
+
+          <!-- Coluna direita -->
+          <div class="col-lg-4">
+            <section class="sheet-block">
+              <h2 class="block-title">Traços</h2>
+              <div class="mb-2">
+                <label class="form-label" for="traits-personality">Traços de personalidade</label>
+                <textarea class="form-control form-control-sm" id="traits-personality" rows="3" data-field="traits.personality"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-ideals">Ideais</label>
+                <textarea class="form-control form-control-sm" id="traits-ideals" rows="2" data-field="traits.ideals"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-bonds">Vínculos</label>
+                <textarea class="form-control form-control-sm" id="traits-bonds" rows="2" data-field="traits.bonds"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-flaws">Defeitos</label>
+                <textarea class="form-control form-control-sm" id="traits-flaws" rows="2" data-field="traits.flaws"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-raceFeatures">Características de raça</label>
+                <textarea class="form-control form-control-sm" id="traits-raceFeatures" rows="2" data-field="traits.raceFeatures"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-classFeatures">Características de classe</label>
+                <textarea class="form-control form-control-sm" id="traits-classFeatures" rows="2" data-field="traits.classFeatures"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="traits-proficiencies">Proficiências e idiomas</label>
+                <textarea class="form-control form-control-sm" id="traits-proficiencies" rows="2" data-field="traits.proficiencies"></textarea>
+              </div>
+              <div class="mb-0">
+                <label class="form-label" for="traits-notes">Anotações</label>
+                <textarea class="form-control form-control-sm" id="traits-notes" rows="3" data-field="traits.notes"></textarea>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETALHES -->
+      <div class="tab-pane fade" id="tab-details" role="tabpanel">
+        <section class="sheet-block">
+          <h2 class="block-title">Detalhes do Personagem</h2>
+          <div class="row g-3">
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-age">Idade</label>
+              <input type="text" class="form-control" id="details-age" data-field="details.age">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-height">Altura</label>
+              <input type="text" class="form-control" id="details-height" data-field="details.height">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-weight">Peso</label>
+              <input type="text" class="form-control" id="details-weight" data-field="details.weight">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-eyes">Olhos</label>
+              <input type="text" class="form-control" id="details-eyes" data-field="details.eyes">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-skin">Pele</label>
+              <input type="text" class="form-control" id="details-skin" data-field="details.skin">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label class="form-label" for="details-hair">Cabelo</label>
+              <input type="text" class="form-control" id="details-hair" data-field="details.hair">
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="details-backstory">História do personagem</label>
+            <textarea class="form-control" id="details-backstory" rows="6" data-field="details.backstory"></textarea>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="details-allies">Aliados e organizações</label>
+            <textarea class="form-control" id="details-allies" rows="4" data-field="details.allies"></textarea>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="details-treasure">Tesouro</label>
+            <textarea class="form-control" id="details-treasure" rows="3" data-field="details.treasure"></textarea>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="details-additional">Características adicionais</label>
+            <textarea class="form-control" id="details-additional" rows="4" data-field="details.additional"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- MAGIAS -->
+      <div class="tab-pane fade" id="tab-spells" role="tabpanel">
+        <section class="sheet-block">
+          <h2 class="block-title">Conjuração</h2>
+          <div class="row g-2">
+            <div class="col-md-3">
+              <label class="form-label" for="spells-casterClass">Classe conjuradora</label>
+              <input type="text" class="form-control form-control-sm" id="spells-casterClass" data-field="spells.casterClass">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="spells-ability">Habilidade de conjuração</label>
+              <input type="text" class="form-control form-control-sm" id="spells-ability" data-field="spells.ability">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="spells-saveDC">CD de resistência</label>
+              <input type="text" class="form-control form-control-sm" id="spells-saveDC" data-field="spells.saveDC">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="spells-attackBonus">Bônus de ataque mágico</label>
+              <input type="text" class="form-control form-control-sm" id="spells-attackBonus" data-field="spells.attackBonus">
+            </div>
+          </div>
+        </section>
+        <div class="row g-3 mt-1" id="spellLevelsContainer">
+          <!-- Preenchido por JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <button type="button" class="fab-dice btn btn-danger btn-lg rounded-circle shadow" id="btnOpenDice" title="Rolar dados">
+    Rolar Dados
+  </button>
+
+  <!-- Modal dados -->
+  <div class="modal fade" id="diceModal" tabindex="-1" aria-labelledby="diceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="diceModalLabel">Rolagem de Dados</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div class="dice-buttons d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="4">d4</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="6">d6</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="8">d8</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="10">d10</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="12">d12</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="20">d20</button>
+            <button type="button" class="btn btn-outline-secondary dice-btn" data-sides="100">d100</button>
+          </div>
+          <div class="input-group mb-3">
+            <input type="text" class="form-control" id="diceExpression" placeholder="Ex: 2d6, 1d20+5">
+            <button type="button" class="btn btn-primary" id="btnRollExpression">Rolar</button>
+          </div>
+          <div id="diceResult" class="dice-result">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">Ficha salva</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
