@@ -202,6 +202,7 @@ function applyStateToDOM() {
   renderSkills();
   renderDynamicLists();
   recalculateAll();
+  HpManager.syncFromState();
 }
 
 function collectDeathSaves() {
@@ -2177,6 +2178,7 @@ function init() {
 
   diceModal = new bootstrap.Modal(document.getElementById('diceModal'));
   saveToast = new bootstrap.Toast(document.getElementById('saveToast'));
+  HpManager.init({ onPersist: debouncedSave });
   bindEvents();
   initCreator();
 }

@@ -220,6 +220,64 @@
           <div class="col-lg-5">
             <section class="sheet-block">
               <h2 class="block-title">Combate</h2>
+
+              <div class="combat-status-panel" id="combatStatusPanel">
+                <div class="combat-unconscious-alert" id="combatUnconsciousAlert" role="alert" hidden>
+                  <span class="combat-unconscious-icon" aria-hidden="true">☠</span>
+                  Personagem inconsciente
+                </div>
+
+                <div class="combat-hp-header">
+                  <div class="combat-hp-label">
+                    <span class="combat-hp-title">Pontos de Vida</span>
+                    <span class="combat-hp-values" aria-live="polite">
+                      <span id="hpCurrentDisplay">0</span>
+                      <span class="combat-hp-sep">/</span>
+                      <span id="hpMaxDisplay">0</span>
+                    </span>
+                  </div>
+                  <div class="combat-stat-badges">
+                    <span class="combat-stat-badge" title="Classe de Armadura">
+                      <span class="combat-stat-key">CA</span>
+                      <strong id="hpStatAc">—</strong>
+                    </span>
+                    <span class="combat-stat-badge" title="Iniciativa">
+                      <span class="combat-stat-key">Inic.</span>
+                      <strong id="hpStatInit">—</strong>
+                    </span>
+                    <span class="combat-stat-badge" title="Deslocamento">
+                      <span class="combat-stat-key">Desl.</span>
+                      <strong id="hpStatSpeed">—</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="hp-bar-track" role="progressbar" aria-label="Barra de vida"
+                  aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+                  <div class="hp-bar-fill" id="hpBarFill"></div>
+                </div>
+
+                <div class="combat-damage-controls">
+                  <div class="combat-control-row">
+                    <label class="visually-hidden" for="damageAmount">Valor do dano</label>
+                    <input type="number" class="form-control form-control-sm combat-amount-input"
+                      id="damageAmount" min="0" step="1" placeholder="Dano" inputmode="numeric">
+                    <button type="button" class="btn btn-sm btn-danger" id="btnTakeDamage">
+                      Receber Dano
+                    </button>
+                  </div>
+                  <div class="combat-control-row combat-heal-row">
+                    <label class="visually-hidden" for="healAmount">Valor da cura</label>
+                    <input type="number" class="form-control form-control-sm combat-amount-input"
+                      id="healAmount" min="0" step="1" placeholder="Cura" inputmode="numeric">
+                    <button type="button" class="btn btn-sm btn-outline-success" id="btnHeal">
+                      Curar
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="combat-edit-hint small text-muted mb-2">Editar valores manualmente:</p>
               <div class="row g-2">
                 <div class="col-4">
                   <label class="form-label" for="combat-ac">CA</label>
@@ -533,6 +591,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
   <script src="constants.js"></script>
+  <script src="hp-manager.js"></script>
   <script src="script.js"></script>
 </body>
 
