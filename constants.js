@@ -1,0 +1,262 @@
+// === CONSTANTS ===
+const STORAGE_KEY = 'dnd-character-sheet-v1';
+const THEME_KEY = 'dnd-theme';
+
+const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const ABILITY_LABELS = {
+  str: 'Força', dex: 'Destreza', con: 'Constituição',
+  int: 'Inteligência', wis: 'Sabedoria', cha: 'Carisma',
+};
+
+const SKILLS = [
+  { id: 'acrobatics', name: 'Acrobacia', attr: 'dex' },
+  { id: 'arcana', name: 'Arcanismo', attr: 'int' },
+  { id: 'athletics', name: 'Atletismo', attr: 'str' },
+  { id: 'performance', name: 'Atuação', attr: 'cha' },
+  { id: 'deception', name: 'Enganação', attr: 'cha' },
+  { id: 'stealth', name: 'Furtividade', attr: 'dex' },
+  { id: 'history', name: 'História', attr: 'int' },
+  { id: 'intimidation', name: 'Intimidação', attr: 'cha' },
+  { id: 'insight', name: 'Intuição', attr: 'wis' },
+  { id: 'investigation', name: 'Investigação', attr: 'int' },
+  { id: 'animalHandling', name: 'Lidar com Animais', attr: 'wis' },
+  { id: 'medicine', name: 'Medicina', attr: 'wis' },
+  { id: 'nature', name: 'Natureza', attr: 'int' },
+  { id: 'perception', name: 'Percepção', attr: 'wis' },
+  { id: 'persuasion', name: 'Persuasão', attr: 'cha' },
+  { id: 'sleightOfHand', name: 'Prestidigitação', attr: 'dex' },
+  { id: 'religion', name: 'Religião', attr: 'int' },
+  { id: 'survival', name: 'Sobrevivência', attr: 'wis' },
+];
+
+const SPELL_LEVELS = [
+  { key: 'cantrips', label: 'Truques' },
+  { key: 'level1', label: 'Nível 1' },
+  { key: 'level2', label: 'Nível 2' },
+  { key: 'level3', label: 'Nível 3' },
+  { key: 'level4', label: 'Nível 4' },
+  { key: 'level5', label: 'Nível 5' },
+  { key: 'level6', label: 'Nível 6' },
+  { key: 'level7', label: 'Nível 7' },
+  { key: 'level8', label: 'Nível 8' },
+  { key: 'level9', label: 'Nível 9' },
+];
+
+const CREATOR_DRAFT_KEY = 'dnd-character-creator-draft-v1';
+const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+const POINT_BUY_COSTS = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
+const SPELL_ABILITY_MAP = {
+  'Bardo': 'cha', 'Bruxo': 'cha', 'Clérigo': 'wis', 'Druida': 'wis',
+  'Feiticeiro': 'cha', 'Mago': 'int', 'Paladino': 'cha', 'Patrulheiro': 'wis',
+};
+const SPELL_ABILITY_LABELS = {
+  str: 'Força', dex: 'Destreza', con: 'Constituição',
+  int: 'Inteligência', wis: 'Sabedoria', cha: 'Carisma',
+};
+
+const RACES_DATA = {
+  'Anão': {
+    description: 'Resistentes e teimosos, anões são mestres em combate e artesanato subterrâneo.',
+    bonuses: { con: 2 },
+    speed: '7,5m',
+    languages: 'Comum, Anão',
+  },
+  'Elfo': {
+    description: 'Graciosos e longevos, elfos possuem sentidos aguçados e afinidade com a magia.',
+    bonuses: { dex: 2 },
+    speed: '9m',
+    languages: 'Comum, Élfico',
+  },
+  'Halfling': {
+    description: 'Pequenos e sortudos, halflings são conhecidos por sua coragem e otimismo.',
+    bonuses: { dex: 2 },
+    speed: '7,5m',
+    languages: 'Comum, Halfling',
+  },
+  'Humano': {
+    description: 'Versáteis e ambiciosos, humanos se adaptam a qualquer papel.',
+    bonuses: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 },
+    speed: '9m',
+    languages: 'Comum e mais um idioma à escolha',
+    extraLanguage: true,
+  },
+  'Draconato': {
+    description: 'Descendentes de dragões, draconatos possuem sopro elemental e escamas resistentes.',
+    bonuses: { str: 2, cha: 1 },
+    speed: '9m',
+    languages: 'Comum, Dracônico',
+  },
+  'Gnomo': {
+    description: 'Curiosos e inventivos, gnomos adoram descobertas e ilusões.',
+    bonuses: { int: 2 },
+    speed: '7,5m',
+    languages: 'Comum, Gnômico',
+  },
+  'Meio-Elfo': {
+    description: 'Carismáticos e adaptáveis, meio-elfos misturam herança humana e élfica.',
+    bonuses: { cha: 2 },
+    speed: '9m',
+    languages: 'Comum, Élfico e mais um idioma à escolha',
+    flexBonus: true,
+    extraLanguage: true,
+  },
+  'Meio-Orc': {
+    description: 'Ferozes e resistentes, meio-orcs combinam força orc com tenacidade humana.',
+    bonuses: { str: 2, con: 1 },
+    speed: '9m',
+    languages: 'Comum, Orc',
+  },
+  'Tiefling': {
+    description: 'Marcados por herança infernal, tieflings possuem resistência e magia sombria.',
+    bonuses: { int: 1, cha: 2 },
+    speed: '9m',
+    languages: 'Comum, Infernal',
+  },
+};
+
+const CLASSES_DATA = {
+  'Bárbaro': {
+    description: 'Guerreiro primitivo que canaliza fúria em combate devastador.',
+    hitDie: 12,
+    suggestedAbilities: 'Força, Constituição',
+    savingThrows: ['str', 'con'],
+    proficiencies: 'Armaduras leves e médias, escudos, armas simples e marciais',
+    startingEquipment: ['Machado grande', 'Duas machadinhas', 'Pacote de explorador', '4 azagaias'],
+    skillChoices: 2,
+    isCaster: false,
+    acNote: '10 + mod Destreza + mod Constituição (sem armadura)',
+  },
+  'Bardo': {
+    description: 'Artista versátil que usa música e magia para inspirar aliados.',
+    hitDie: 8,
+    suggestedAbilities: 'Carisma, Destreza',
+    savingThrows: ['dex', 'cha'],
+    proficiencies: 'Armaduras leves, armas simples, instrumentos musicais',
+    startingEquipment: ['Rapieira', 'Pacote de artista', 'Alaúde', 'Armadura de couro', 'Adaga'],
+    skillChoices: 3,
+    isCaster: true,
+    spellAbility: 'cha',
+    acNote: '11 + mod Destreza',
+  },
+  'Bruxo': {
+    description: 'Conjurador que obtém poder de um patrono sobrenatural.',
+    hitDie: 8,
+    suggestedAbilities: 'Carisma, Constituição',
+    savingThrows: ['wis', 'cha'],
+    proficiencies: 'Armaduras leves, armas simples',
+    startingEquipment: ['Besta leve', 'Pacote de estudioso', 'Armadura de couro', 'Adaga', 'Foco arcano'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'cha',
+    acNote: '11 + mod Destreza',
+  },
+  'Clérigo': {
+    description: 'Campeão divino que canaliza magia sagrada em nome de uma divindade.',
+    hitDie: 8,
+    suggestedAbilities: 'Sabedoria, Constituição',
+    savingThrows: ['wis', 'cha'],
+    proficiencies: 'Armaduras leves e médias, escudos, armas simples',
+    startingEquipment: ['Maça', 'Brunea', 'Escudo', 'Símbolo sagrado', 'Pacote de sacerdote'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'wis',
+    acNote: '14 + mod Destreza (máx. 2) + 2 de escudo',
+  },
+  'Druida': {
+    description: 'Guardião da natureza que usa magia primal e formas animais.',
+    hitDie: 8,
+    suggestedAbilities: 'Sabedoria, Constituição',
+    savingThrows: ['int', 'wis'],
+    proficiencies: 'Armaduras leves e médias (não metal), escudos, clavas, adagas, dardos, fundas, cimitarras, lanças, maças, bordões',
+    startingEquipment: ['Escudo de madeira', 'Cimitarra', 'Armadura de couro', 'Pacote de explorador', 'Foco druídico'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'wis',
+    acNote: '11 + mod Destreza + 2 de escudo',
+  },
+  'Feiticeiro': {
+    description: 'Conjurador com magia inata que molda a realidade por força de vontade.',
+    hitDie: 6,
+    suggestedAbilities: 'Carisma, Constituição',
+    savingThrows: ['con', 'cha'],
+    proficiencies: 'Adagas, dardos, fundas, bordões, bestas leves',
+    startingEquipment: ['Besta leve', 'Foco arcano', 'Pacote de explorador', 'Duas adagas'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'cha',
+    acNote: '10 + mod Destreza',
+  },
+  'Guerreiro': {
+    description: 'Mestre do combate armado, versátil em qualquer campo de batalha.',
+    hitDie: 10,
+    suggestedAbilities: 'Força ou Destreza, Constituição',
+    savingThrows: ['str', 'con'],
+    proficiencies: 'Todas as armaduras, escudos, armas simples e marciais',
+    startingEquipment: ['Cota de malha', 'Espada longa', 'Escudo', 'Besta leve', 'Pacote de aventureiro'],
+    skillChoices: 2,
+    isCaster: false,
+    acNote: '16 com cota de malha, ou 18 com cota de malha e escudo',
+  },
+  'Ladino': {
+    description: 'Especialista em furtividade, perícia e ataques precisos.',
+    hitDie: 8,
+    suggestedAbilities: 'Destreza, Inteligência ou Carisma',
+    savingThrows: ['dex', 'int'],
+    proficiencies: 'Armaduras leves, armas simples, bestas de mão, espadas longas, rapieiras, espadas curtas',
+    startingEquipment: ['Rapieira', 'Arco curto', 'Pacote de assaltante', 'Armadura de couro', 'Duas adagas', 'Ferramentas de ladrão'],
+    skillChoices: 4,
+    isCaster: false,
+    acNote: '11 + mod Destreza',
+  },
+  'Mago': {
+    description: 'Estudioso da magia arcana que domina feitiços através de estudo rigoroso.',
+    hitDie: 6,
+    suggestedAbilities: 'Inteligência, Constituição',
+    savingThrows: ['int', 'wis'],
+    proficiencies: 'Adagas, dardos, fundas, bordões, bestas leves',
+    startingEquipment: ['Bordão', 'Foco arcano', 'Pacote de estudioso', 'Grimório'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'int',
+    acNote: '10 + mod Destreza',
+  },
+  'Monge': {
+    description: 'Artista marcial que canaliza energia ki para golpes sobrenaturais.',
+    hitDie: 8,
+    suggestedAbilities: 'Destreza, Sabedoria',
+    savingThrows: ['str', 'dex'],
+    proficiencies: 'Armas simples, espadas curtas',
+    startingEquipment: ['Espada curta', 'Pacote de explorador', '10 dardos'],
+    skillChoices: 2,
+    isCaster: false,
+    acNote: '10 + mod Destreza + mod Sabedoria',
+  },
+  'Paladino': {
+    description: 'Guerreiro sagrado vinculado a um juramento de justiça e honra.',
+    hitDie: 10,
+    suggestedAbilities: 'Força, Carisma',
+    savingThrows: ['wis', 'cha'],
+    proficiencies: 'Todas as armaduras, escudos, armas simples e marciais',
+    startingEquipment: ['Espada longa', 'Escudo', '5 azagaias', 'Pacote de sacerdote', 'Cota de malha', 'Símbolo sagrado'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'cha',
+    acNote: '16 com cota de malha, ou 18 com cota de malha e escudo',
+  },
+  'Patrulheiro': {
+    description: 'Caçador que protege a natureza com arco, lâmina e magia primal.',
+    hitDie: 10,
+    suggestedAbilities: 'Destreza, Sabedoria',
+    savingThrows: ['str', 'dex'],
+    proficiencies: 'Armaduras leves e médias, escudos, armas simples e marciais',
+    startingEquipment: ['Corselete de couro', 'Duas espadas curtas', 'Arco longo', 'Pacote de explorador'],
+    skillChoices: 2,
+    isCaster: true,
+    spellAbility: 'wis',
+    acNote: '11 + mod Destreza',
+  },
+};
+
+const CREATOR_STEP_LABELS = [
+  'Identidade', 'Raça', 'Classe', 'Atributos', 'Combate', 'Equipamento', 'Revisão',
+];
