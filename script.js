@@ -756,6 +756,459 @@ function importJSON(file) {
   reader.readAsText(file);
 }
 
+// === PDF EXPORT ===
+function slugifyFilename(name) {
+  const slug = String(name || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || 'personagem';
+}
+
+function getPdfFilename() {
+  const name = (characterState.basics.name || '').trim();
+  if (!name) return 'ficha-personagem.pdf';
+  return 'ficha-' + slugifyFilename(name) + '.pdf';
+}
+
+function formatPdfValue(val, fallback) {
+  if (val === null || val === undefined || val === '') return fallback ?? '—';
+  return val;
+}
+
+function getSheetRacialBonuses(raceName) {
+  const bonuses = {};
+  ABILITIES.forEach((a) => { bonuses[a] = 0; });
+  const race = RACES_DATA[raceName];
+  if (!race) return bonuses;
+  Object.entries(race.bonuses || {}).forEach(([a, v]) => {
+    bonuses[a] = v;
+  });
+  return bonuses;
+}
+
+function getProfBonusFromData(data) {
+  return Number(data.profBonus?.value) || 2;
+}
+
+function getAbilityModifierFromData(data, ability) {
+  return calculateModifier(data.abilities?.[ability] ?? 10);
+}
+
+function getSavingThrowBonusFromData(data, ability) {
+  return getAbilityModifierFromData(data, ability)
+    + (data.savingThrows?.[ability] ? getProfBonusFromData(data) : 0);
+}
+
+function getSkillBonusFromData(data, skillId) {
+  const skill = SKILLS.find((s) => s.id === skillId);
+  if (!skill) return 0;
+  return getAbilityModifierFromData(data, skill.attr)
+    + (data.skills?.[skillId] ? getProfBonusFromData(data) : 0);
+}
+
+function getPassivePerceptionFromData(data) {
+  return 10 + getSkillBonusFromData(data, 'perception');
+}
+
+function hasAnySpells(data) {
+  const spells = data.spells || {};
+  if ((spells.casterClass || '').trim()) return true;
+  if ((spells.ability || '').trim()) return true;
+  if ((spells.saveDC || '').toString().trim()) return true;
+  if ((spells.attackBonus || '').toString().trim()) return true;
+  return SPELL_LEVELS.some(({ key }) => (spells[key] || []).some((s) => (s.name || '').trim()));
+}
+
+function getPdfSpellStats(data) {
+  const prof = getProfBonusFromData(data);
+  const mods = {};
+  ABILITIES.forEach((a) => { mods[a] = getAbilityModifierFromData(data, a); });
+  const className = data.basics?.class || '';
+  let saveDC = (data.spells?.saveDC ?? '').toString().trim();
+  let attackBonus = (data.spells?.attackBonus ?? '').toString().trim();
+  if (!saveDC && className) {
+    const computed = calculateSpellSaveDc(className, prof, mods);
+    if (computed != null) saveDC = String(computed);
+  }
+  if (!attackBonus && className) {
+    const computed = calculateSpellAttackBonus(className, prof, mods);
+    if (computed != null) attackBonus = formatModifier(computed);
+  }
+  return { saveDC, attackBonus };
+}
+
+
+function buildPdfDocument(data) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const margin = 14;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const contentWidth = pageWidth - margin * 2;
+  let y = margin;
+
+  const basics = data.basics || {};
+  const combat = data.combat || {};
+  const traits = data.traits || {};
+  const details = data.details || {};
+  const currency = data.currency || {};
+  const racial = getSheetRacialBonuses(basics.race);
+  const prof = getProfBonusFromData(data);
+  const initiative = (combat.initiative || '').toString().trim()
+    || formatModifier(getAbilityModifierFromData(data, 'dex'));
+  const passive = getPassivePerceptionFromData(data);
+
+  function newPage() {
+    doc.addPage();
+    y = margin;
+  }
+
+  function ensureSpace(needed) {
+    if (y + needed > pageHeight - margin) newPage();
+  }
+
+  function sectionTitle(title) {
+    ensureSpace(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(34, 34, 34);
+    doc.text(title.toUpperCase(), margin, y);
+    y += 3;
+    doc.setDrawColor(136, 136, 136);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(26, 26, 26);
+  }
+
+  function tableOpts(extra) {
+    return Object.assign({
+      startY: y,
+      margin: { left: margin, right: margin },
+      tableWidth: contentWidth,
+      styles: {
+        fontSize: 8,
+        cellPadding: 1.8,
+        textColor: [26, 26, 26],
+        lineColor: [187, 187, 187],
+        lineWidth: 0.1,
+        overflow: 'linebreak',
+      },
+      headStyles: {
+        fillColor: [240, 240, 240],
+        textColor: [68, 68, 68],
+        fontStyle: 'bold',
+        fontSize: 7,
+      },
+      alternateRowStyles: { fillColor: [252, 252, 252] },
+      theme: 'grid',
+    }, extra || {});
+  }
+
+  function afterTable(gap) {
+    y = doc.lastAutoTable.finalY + (gap ?? 6);
+  }
+
+  function drawTable(head, body, columnStyles) {
+    const opts = {
+      body,
+      columnStyles: columnStyles || {},
+    };
+    if (head) {
+      opts.head = [head];
+    } else {
+      opts.showHead = 'never';
+    }
+    doc.autoTable(tableOpts(opts));
+    afterTable();
+  }
+
+  function drawKvGrid(rows) {
+    drawTable(null, rows.map(([label, value]) => [
+      label,
+      String(formatPdfValue(value, '—')),
+    ]), {
+      0: { fontStyle: 'bold', cellWidth: 55 },
+      1: { cellWidth: 'wrap' },
+    });
+  }
+
+  function drawTextBlock(label, value) {
+    const text = (value ?? '').toString().trim();
+    if (!text) return;
+    ensureSpace(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(102, 102, 102);
+    doc.text(label.toUpperCase(), margin, y);
+    y += 4;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(26, 26, 26);
+    const lines = doc.splitTextToSize(text, contentWidth);
+    ensureSpace(lines.length * 4.2 + 2);
+    doc.text(lines, margin, y);
+    y += lines.length * 4.2 + 5;
+  }
+
+  function drawEmptyMessage(message) {
+    ensureSpace(8);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9);
+    doc.setTextColor(119, 119, 119);
+    doc.text(message, margin, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(26, 26, 26);
+  }
+
+  ensureSpace(24);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(26, 26, 26);
+  doc.text(basics.name || 'Personagem sem nome', pageWidth / 2, y, { align: 'center' });
+  y += 8;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(85, 85, 85);
+  doc.text('Ficha de Personagem - D&D 5e', pageWidth / 2, y, { align: 'center' });
+  y += 12;
+  doc.setTextColor(26, 26, 26);
+
+  sectionTitle('Identificação');
+  drawKvGrid([
+    ['Jogador', basics.player],
+    ['Raça', basics.race],
+    ['Classe', basics.class],
+    ['Nível', basics.level],
+    ['Antecedente', basics.background],
+    ['Tendência', basics.alignment],
+    ['Experiência (XP)', basics.xp],
+  ]);
+
+  sectionTitle('Combate');
+  drawKvGrid([
+    ['Classe de Armadura', combat.ac],
+    ['Iniciativa', initiative],
+    ['Deslocamento', combat.speed],
+    ['Bônus de Proficiência', prof],
+    ['Vida Máxima', combat.hpMax],
+    ['Vida Atual', combat.hpCurrent],
+    ['Vida Temporária', combat.hpTemp],
+    ['Dados de Vida', combat.hitDice],
+    ['Percepção Passiva', passive],
+  ]);
+
+  sectionTitle('Atributos');
+  drawTable(
+    ['Atributo', 'Base', 'Bônus racial', 'Final', 'Mod.'],
+    ABILITIES.map((ability) => {
+      const final = Number(data.abilities?.[ability]) || 10;
+      const racialBonus = racial[ability] || 0;
+      let base = racialBonus ? final - racialBonus : final;
+      if (base < 1 || !basics.race || !RACES_DATA[basics.race]) base = null;
+      return [
+        ABILITY_LABELS[ability],
+        base != null ? String(base) : '—',
+        racialBonus ? '+' + racialBonus : '—',
+        String(final),
+        formatModifier(calculateModifier(final)),
+      ];
+    }),
+    {
+      0: { cellWidth: 'wrap' },
+      1: { halign: 'center' },
+      2: { halign: 'center' },
+      3: { halign: 'center' },
+      4: { halign: 'center' },
+    },
+  );
+
+  sectionTitle('Salvaguardas');
+  drawTable(
+    ['Atributo', 'Proficiente', 'Bônus'],
+    ABILITIES.map((ability) => [
+      ABILITY_LABELS[ability],
+      data.savingThrows?.[ability] ? 'Sim' : 'Não',
+      formatModifier(getSavingThrowBonusFromData(data, ability)),
+    ]),
+    {
+      0: { cellWidth: 'wrap' },
+      1: { halign: 'center' },
+      2: { halign: 'center' },
+    },
+  );
+
+  sectionTitle('Perícias');
+  drawTable(
+    ['Perícia', 'Atributo', 'Proficiente', 'Bônus'],
+    SKILLS.map((skill) => [
+      skill.name,
+      ABILITY_LABELS[skill.attr],
+      data.skills?.[skill.id] ? 'Sim' : 'Não',
+      formatModifier(getSkillBonusFromData(data, skill.id)),
+    ]),
+    {
+      0: { cellWidth: 'wrap' },
+      1: { cellWidth: 'wrap' },
+      2: { halign: 'center' },
+      3: { halign: 'center' },
+    },
+  );
+
+  sectionTitle('Ataques');
+  const attacks = (data.attacks || []).filter((a) => (a.name || '').trim());
+  if (attacks.length === 0) {
+    drawEmptyMessage('Nenhum ataque cadastrado');
+  } else {
+    drawTable(
+      ['Nome', 'Bônus', 'Dano', 'Tipo', 'Observações'],
+      attacks.map((a) => [
+        a.name,
+        formatPdfValue(a.bonus, '—'),
+        formatPdfValue(a.damage, '—'),
+        formatPdfValue(a.type, '—'),
+        formatPdfValue(a.notes, '—'),
+      ]),
+    );
+  }
+
+  sectionTitle('Magias');
+  if (!hasAnySpells(data)) {
+    drawEmptyMessage('Nenhuma magia cadastrada');
+  } else {
+    const spellStats = getPdfSpellStats(data);
+    const spells = data.spells || {};
+    drawKvGrid([
+      ['Classe conjuradora', spells.casterClass],
+      ['Habilidade de conjuração', spells.ability],
+      ['CD de magia', spellStats.saveDC],
+      ['Bônus de ataque mágico', spellStats.attackBonus],
+    ]);
+    SPELL_LEVELS.forEach(({ key, label }) => {
+      const list = (spells[key] || []).filter((s) => (s.name || '').trim());
+      if (list.length === 0) return;
+      ensureSpace(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.text(label, margin, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      list.forEach((s) => {
+        const line = s.prepared ? s.name + ' (preparada)' : s.name;
+        ensureSpace(5);
+        doc.text('• ' + line, margin + 2, y);
+        y += 4.5;
+      });
+      y += 3;
+    });
+  }
+
+  sectionTitle('Equipamentos');
+  ensureSpace(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  const coinLine = [
+    'PC (Cobre): ' + (currency.cp ?? 0),
+    'PP (Prata): ' + (currency.sp ?? 0),
+    'PE (Electro): ' + (currency.ep ?? 0),
+    'PO (Ouro): ' + (currency.gp ?? 0),
+    'PL (Platina): ' + (currency.pp ?? 0),
+  ].join('   |   ');
+  const coinLines = doc.splitTextToSize(coinLine, contentWidth);
+  doc.text(coinLines, margin, y);
+  y += coinLines.length * 4 + 4;
+
+  const equipment = (data.equipment || []).filter((i) => (i.name || '').trim());
+  if (equipment.length === 0) {
+    drawEmptyMessage('Nenhum item cadastrado');
+  } else {
+    drawTable(
+      ['Item', 'Qtd', 'Peso', 'Descrição'],
+      equipment.map((item) => [
+        item.name,
+        formatPdfValue(item.qty, '—'),
+        formatPdfValue(item.weight, '—'),
+        formatPdfValue(item.description, '—'),
+      ]),
+    );
+  }
+
+  sectionTitle('Características');
+  const traitBlocks = [
+    ['Traços de personalidade', traits.personality],
+    ['Ideais', traits.ideals],
+    ['Vínculos', traits.bonds],
+    ['Defeitos', traits.flaws],
+    ['Características de raça', traits.raceFeatures],
+    ['Características de classe', traits.classFeatures],
+    ['Proficiências e idiomas', traits.proficiencies],
+  ];
+  let hasTrait = false;
+  traitBlocks.forEach(([label, value]) => {
+    if ((value ?? '').toString().trim()) {
+      hasTrait = true;
+      drawTextBlock(label, value);
+    }
+  });
+  if (!hasTrait) drawEmptyMessage('—');
+
+  sectionTitle('Detalhes adicionais');
+  drawKvGrid([
+    ['Idade', details.age],
+    ['Altura', details.height],
+    ['Peso', details.weight],
+    ['Olhos', details.eyes],
+    ['Pele', details.skin],
+    ['Cabelo', details.hair],
+  ]);
+  drawTextBlock('História', details.backstory);
+  drawTextBlock('Aliados e organizações', details.allies);
+  drawTextBlock('Tesouro', details.treasure);
+  drawTextBlock('Anotações', details.additional);
+
+  return doc;
+}
+
+function exportCharacterToPdf() {
+  if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+    alert('Biblioteca jsPDF não carregada. Verifique sua conexão e recarregue a página.');
+    return;
+  }
+  const testDoc = new window.jspdf.jsPDF();
+  if (typeof testDoc.autoTable !== 'function') {
+    alert('Plugin jspdf-autotable não carregado. Verifique sua conexão e recarregue a página.');
+    return;
+  }
+
+  const btn = document.getElementById('btnExportPdf');
+  const originalLabel = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Gerando…';
+  }
+
+  collectFromDOM();
+
+  try {
+    const doc = buildPdfDocument(characterState);
+    doc.save(getPdfFilename());
+  } catch (err) {
+    alert('Erro ao gerar PDF: ' + (err.message || err));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }
+  }
+}
+
 function getExampleCharacter() {
   return {
     basics: {
@@ -912,6 +1365,7 @@ function bindEvents() {
   });
   document.getElementById('btnClear').addEventListener('click', clearSheet);
   document.getElementById('btnExport').addEventListener('click', exportJSON);
+  document.getElementById('btnExportPdf').addEventListener('click', exportCharacterToPdf);
   document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
   document.getElementById('importFile').addEventListener('change', (e) => {
     if (e.target.files[0]) importJSON(e.target.files[0]);

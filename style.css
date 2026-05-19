@@ -686,3 +686,187 @@ body {
     font-size: 0.55rem;
   }
 }
+
+/* === PDF export template === */
+.pdf-sheet {
+  width: 210mm;
+  max-width: 210mm;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  padding: 12mm 14mm;
+  box-sizing: border-box;
+}
+
+.pdf-sheet * {
+  box-sizing: border-box;
+  color: #1a1a1a;
+}
+
+.pdf-header {
+  text-align: center;
+  border-bottom: 2px solid #333;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.pdf-header h1 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18pt;
+  font-weight: 700;
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+}
+
+.pdf-header .pdf-subtitle {
+  font-size: 9pt;
+  color: #555;
+}
+
+.pdf-section {
+  margin-bottom: 14px;
+  page-break-inside: avoid;
+}
+
+.pdf-title {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #888;
+  padding-bottom: 3px;
+  margin: 0 0 8px;
+  color: #222;
+}
+
+.pdf-muted {
+  font-size: 8pt;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 12px;
+}
+
+.pdf-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.pdf-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pdf-field {
+  margin: 0;
+}
+
+.pdf-field .pdf-muted {
+  display: block;
+  margin-bottom: 1px;
+}
+
+.pdf-field .pdf-value {
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+.pdf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin-top: 4px;
+}
+
+.pdf-table th,
+.pdf-table td {
+  border: 1px solid #bbb;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pdf-table th {
+  background: #f0f0f0;
+  font-weight: 600;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #444;
+}
+
+.pdf-table td.num {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pdf-table tr {
+  page-break-inside: avoid;
+}
+
+.pdf-text-block {
+  margin-bottom: 8px;
+  page-break-inside: avoid;
+}
+
+.pdf-text-block .pdf-muted {
+  margin-bottom: 2px;
+}
+
+.pdf-text-block .pdf-body {
+  white-space: pre-wrap;
+  font-size: 9pt;
+  line-height: 1.4;
+  margin: 0;
+  padding: 4px 6px;
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 2px;
+}
+
+.pdf-empty {
+  font-size: 9pt;
+  color: #777;
+  font-style: italic;
+  margin: 4px 0 0;
+}
+
+.pdf-spell-level {
+  margin-bottom: 8px;
+  page-break-inside: avoid;
+}
+
+.pdf-spell-level h4 {
+  font-size: 9pt;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: #444;
+}
+
+.pdf-spell-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 9pt;
+}
+
+.pdf-spell-list li {
+  margin-bottom: 2px;
+}
+
+.pdf-currency {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+  font-size: 9pt;
+}
+
+.pdf-currency span {
+  white-space: nowrap;
+}
