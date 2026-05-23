@@ -951,7 +951,7 @@ function getExampleCharacter() {
   return {
     basics: {
       name: 'Kael Duskwood', player: 'Jogador Exemplo', race: 'Meio-Elfo', class: 'Bruxo',
-      level: 3, background: 'Charlatão', alignment: 'Caótico Neutro', xp: 900,
+      level: 3, background: 'Charlatão', alignment: 'Caótico e Neutro', xp: 900,
     },
     combat: { ac: 13, initiative: '', speed: '9m', hpMax: 24, hpCurrent: 24, hpTemp: 0, hitDice: '3d8', inspiration: false },
     profBonus: { value: 2, manual: false },
@@ -1591,7 +1591,7 @@ function creatorTextarea(id, label, val, col) {
 function renderCreatorStep1() {
   const id = creatorState.identity;
   const bgs = ['Acólito', 'Artesão de Guilda', 'Artista', 'Charlatão', 'Criminoso', 'Eremita', 'Forasteiro', 'Herói do Povo', 'Marinheiro', 'Nobre', 'Órfão', 'Sábio', 'Soldado'];
-  const aligns = ['Leal e Bom', 'Neutro e Bom', 'Caótico e Bom', 'Leal e Neutro', 'Neutro', 'Caótico Neutro', 'Caótico e Neutro', 'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau'];
+  const aligns = ['Leal e Bom', 'Neutro e Bom', 'Caótico e Bom', 'Leal e Neutro', 'Neutro', 'Caótico e Neutro', 'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau'];
   return '<div class="creator-step-panel sheet-block"><h3 class="block-title">Etapa 1 — Identidade</h3>' +
     '<p class="creator-hint">Comece definindo quem é seu personagem no mundo.</p><div class="row g-2">' +
     creatorField('creator-name', 'Nome do personagem *', id.name) +
